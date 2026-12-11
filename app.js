@@ -1,5 +1,6 @@
 const STORAGE_KEY = "hobby-hub-items-v1";
 const categories = {game:"🎮 ゲーム",manga:"📚 漫画",anime:"✨ アニメ",movie:"🎬 映像作品"};
+const notionLinks = {game:"https://app.notion.com/p/4269be1fd8f581918ec2e356a49c1261",manga:"https://app.notion.com/p/42d9be1fd8f58177bde8dc11d515faa9",anime:"https://app.notion.com/p/4269be1fd8f58054a1bad26c8e1edd60",movie:"https://app.notion.com/p/42e9be1fd8f5812db7f6f9661625a6f6"};
 const $ = (id) => document.getElementById(id);
 let items = loadItems();
 let activeCategory = "all";
@@ -20,7 +21,7 @@ function render(){
   const query=$("searchInput").value.trim().toLowerCase(), status=$("statusFilter").value, sort=$("sortSelect").value;
   let shown=items.filter(x=>(activeCategory==="all"||x.category===activeCategory)&&(status==="all"||x.status===status)&&(!query||(x.title+" "+(x.note||"")).toLowerCase().includes(query)));
   shown.sort((a,b)=>sort==="rating"?(b.rating||0)-(a.rating||0):sort==="title"?a.title.localeCompare(b.title,"ja"):(b.updatedAt||0)-(a.updatedAt||0));
-  $("itemGrid").innerHTML=shown.length?shown.map(item=>{const stars=item.rating?"★".repeat(item.rating)+"☆".repeat(5-item.rating):"未評価";const link=validLink(item.link);return `<article class="item-card" data-id="${safeText(item.id)}" tabindex="0" role="button" aria-label="${safeText(item.title)}を編集"><div class="item-card-top"><span class="item-category">${categories[item.category]||"作品"}</span><span class="status-pill" data-status="${safeText(item.status)}">${safeText(item.status)}</span></div><h3>${safeText(item.title)}</h3><div class="stars">${stars}</div>${item.note?`<p class="item-note">${safeText(item.note)}</p>`:""}${link?`<a href="${safeText(link)}" target="_blank" rel="noopener noreferrer">関連リンク ↗</a>`:""}</article>`}).join(""):`<div class="empty-state"><span>🌱</span><strong>${items.length?"条件に合う作品がありません":"ここからコレクションを育てよう"}</strong><p>${items.length?"検索や絞り込み条件を変えてみてください。":"「作品を追加」から、好きな作品を登録できます。"}</p></div>`;
+  $("itemGrid").innerHTML=shown.length?shown.map(item=>{const stars=item.rating?"★".repeat(item.rating)+"☆".repeat(5-item.rating):"未評価";const customLink=validLink(item.link);const link=customLink||notionLinks[item.category]||"";const linkLabel=customLink?"関連リンク ↗":"Notionの詳細記録 ↗";return `<article class="item-card" data-id="${safeText(item.id)}" tabindex="0" role="button" aria-label="${safeText(item.title)}を編集"><div class="item-card-top"><span class="item-category">${categories[item.category]||"作品"}</span><span class="status-pill" data-status="${safeText(item.status)}">${safeText(item.status)}</span></div><h3>${safeText(item.title)}</h3><div class="stars">${stars}</div>${item.note?`<p class="item-note">${safeText(item.note)}</p>`:""}${link?`<a href="${safeText(link)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a>`:""}</article>`}).join(""):`<div class="empty-state"><span>🌱</span><strong>${items.length?"条件に合う作品がありません":"ここからコレクションを育てよう"}</strong><p>${items.length?"検索や絞り込み条件を変えてみてください。":"「作品を追加」から、好きな作品を登録できます。"}</p></div>`;
 }
 function openDialog(item){
   $("itemForm").reset();$("itemId").value=item?.id||"";$("dialogTitle").textContent=item?"作品を編集":"作品を追加";
