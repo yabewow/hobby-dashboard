@@ -1,4 +1,4 @@
-const STORAGE_KEY = "hobby-hub-items-v1";
+const STORAGE_KEY = location.pathname.endsWith("/test.html") ? "hobby-hub-items-test-v1" : "hobby-hub-items-v1";
 const categories = {game:"🎮 ゲーム",manga:"📚 漫画",anime:"✨ アニメ",movie:"🎬 映像作品"};
 const notionLinks = {game:"https://app.notion.com/p/4269be1fd8f581918ec2e356a49c1261",manga:"https://app.notion.com/p/42d9be1fd8f58177bde8dc11d515faa9",anime:"https://app.notion.com/p/4269be1fd8f58054a1bad26c8e1edd60",movie:"https://app.notion.com/p/42e9be1fd8f5812db7f6f9661625a6f6"};
 const $ = (id) => document.getElementById(id);
